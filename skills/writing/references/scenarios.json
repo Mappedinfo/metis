@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "capability": "writing",
+  "entry": {
+    "id": "writing",
+    "group": "writing",
+    "skill": "writing",
+    "when": "用户明确调用写作，或需要为一件写作交付选择一个场景。",
+    "when_en": "Select one writing scenario for a requested text.",
+    "purposes": [
+      "research",
+      "coursework",
+      "science-communication",
+      "knowledge-organization",
+      "briefing",
+      "professional",
+      "creative"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "writing-research",
+      "label_zh": "科研写作",
+      "label_en": "Research writing",
+      "when": "将已有问题、方法或证据写成同行可审阅的研究正文。研究设计或运行本身另选方法。",
+      "when_en": "Draft or revise a manuscript passage or research account from an existing question, method or result. Designing or executing a study is a separate operation.",
+      "purposes": [
+        "research"
+      ],
+      "match": [
+        "科研攻关报告|研究正文|论文(?:摘要|正文|引言|讨论|结果段)|(?:科研|研究)论文|科研写作",
+        "research (?:manuscript|article|paper|abstract)|manuscript (?:abstract|section)|results section",
+        "科研写作|研究攻关报告|撰写(?:科研|研究)攻关报告"
+      ],
+      "methods": [
+        "research-story",
+        "prose-audit"
+      ],
+      "signals": {
+        "genre": [
+          "manuscript",
+          "literature_review",
+          "research_article",
+          "academic_paper",
+          "academic"
+        ],
+        "artifact": [
+          "manuscript",
+          "academic_abstract"
+        ]
+      },
+      "default_for_purposes": [
+        "research"
+      ],
+      "primary_purpose": "research",
+      "fallback_domains": [
+        "academic"
+      ]
+    },
+    {
+      "id": "writing-correspondence",
+      "label_zh": "正式对接沟通",
+      "label_en": "Professional correspondence",
+      "when": "替特定收件人起草对接邮件、函件或回复，结果是一次可答复的沟通。",
+      "when_en": "Draft a message to a named or identifiable counterpart who can reply, confirm, provide information or take a requested action.",
+      "purposes": [
+        "professional",
+        "briefing"
+      ],
+      "match": [
+        "对接(?:邮件|函|沟通)|(?:商务|业务|客户|正式|确认|对外)(?:邮件|函件)|发给.{0,14}(?:一封|邮件)|邀请函|回函",
+        "(?:business|client|partner|confirmation) (?:email|letter)|email (?:to|asking)|reply to (?:the |our )?(?:client|partner)"
+      ],
+      "methods": [],
+      "signals": {
+        "genre": [
+          "correspondence",
+          "email",
+          "letter"
+        ],
+        "artifact": [
+          "email",
+          "letter",
+          "correspondence"
+        ]
+      },
+      "default_for_purposes": [],
+      "primary_purpose": "professional"
+    },
+    {
+      "id": "writing-public",
+      "label_zh": "自媒体与公众平台写作",
+      "label_en": "Public-platform writing",
+      "when": "为公开平台的读者写科普、评论、专栏、推文或口播，按读者已有知识选择解释深度。",
+      "when_en": "Write for readers or listeners on an open platform: popular science, commentary, columns, posts or scripts. Match the depth to what readers already know.",
+      "purposes": [
+        "science-communication",
+        "professional",
+        "creative"
+      ],
+      "match": [
+        "科普|自媒体|公众平台|公众号|大众读者|公众读者|大众文章|公开专栏|视频口播",
+        "popular science|science (?:explainer|communication)|public[- ]facing (?:post|article)|(?:newsletter|blog|social media) post|public platform",
+        "面向公众|社会化媒体"
+      ],
+      "methods": [
+        "source-brief",
+        "concept-note"
+      ],
+      "audiences": [
+        {
+          "id": "general",
+          "label_zh": "普通读者",
+          "label_en": "General readers",
+          "guide": "references/general.md",
+          "guide_zh": "references/general.zh.md",
+          "match": [
+            "普通人|普通读者|零基础|小学生|中学生|入门读者",
+            "general (?:public|audience|readers)|beginner|newcomer|schoolchildren"
+          ]
+        },
+        {
+          "id": "enthusiast",
+          "label_zh": "有基础的爱好者",
+          "label_en": "Informed enthusiasts",
+          "guide": "references/enthusiast.md",
+          "guide_zh": "references/enthusiast.zh.md",
+          "match": [
+            "有基础.{0,6}爱好者|有经验的读者|进阶爱好者|熟悉基础",
+            "(?:informed|experienced|knowledgeable) (?:enthusiasts|amateurs)|already (?:know|understand) the basics"
+          ]
+        }
+      ],
+      "signals": {
+        "genre": [
+          "popular_science",
+          "platform_post",
+          "public_article",
+          "social_media"
+        ],
+        "artifact": [
+          "public_article",
+          "platform_post"
+        ]
+      },
+      "default_for_purposes": [
+        "science-communication"
+      ],
+      "primary_purpose": "science-communication"
+    },
+    {
+      "id": "writing-knowledge",
+      "label_zh": "知识整理写作",
+      "label_en": "Knowledge writing",
+      "when": "把已有资料组织为可复用的概念页、知识条目或关联笔记。单纯移动、归档文件另行处理。",
+      "when_en": "Turn source material into a reusable note, concept page or linked explanation for later retrieval. File administration is a different job.",
+      "purposes": [
+        "knowledge-organization",
+        "coursework",
+        "research"
+      ],
+      "match": [
+        "知识整理|知识库条目|知识笔记|概念笔记|概念页|整理笔记",
+        "knowledge (?:base (?:entry|article)|notes?)|concept (?:note|page)|organize (?:my |these )?notes",
+        "知识库文章|知识条目"
+      ],
+      "methods": [
+        "concept-note",
+        "source-brief"
+      ],
+      "signals": {
+        "genre": [
+          "concept_note",
+          "knowledge_note",
+          "knowledge_entry"
+        ],
+        "artifact": [
+          "concept_note",
+          "knowledge_note",
+          "knowledge_entry"
+        ]
+      },
+      "default_for_purposes": [
+        "knowledge-organization"
+      ],
+      "primary_purpose": "knowledge-organization"
+    },
+    {
+      "id": "writing-formal-report",
+      "label_zh": "正式汇报",
+      "label_en": "Formal reporting",
+      "when": "为评审、管理层、委托方或正式会议形成可独立审阅、留档或决策的报告。",
+      "when_en": "Prepare a self-contained report or address for a formal review, decision, acceptance meeting, sponsor or governing body.",
+      "purposes": [
+        "briefing",
+        "professional",
+        "research"
+      ],
+      "match": [
+        "正式汇报|正式报告|验收(?:报告|汇报)|评审(?:报告|汇报)|向.{0,12}(?:管理层|委员会|董事会).{0,10}汇报|决策报告",
+        "formal (?:report|briefing)|(?:board|committee|sponsor) (?:report|briefing)|acceptance report|decision paper",
+        "(?:董事会|委员会|管理层)(?:报告|汇报)|(?:正式|公开)评审报告"
+      ],
+      "methods": [
+        "source-brief",
+        "source-slides"
+      ],
+      "signals": {
+        "genre": [
+          "formal_report",
+          "decision_paper"
+        ],
+        "report_context": [
+          "formal"
+        ],
+        "artifact": [
+          "formal_report"
+        ]
+      },
+      "default_for_purposes": [],
+      "primary_purpose": "briefing"
+    },
+    {
+      "id": "writing-internal-report",
+      "label_zh": "内部团队汇报",
+      "label_en": "Internal team updates",
+      "when": "为共事团队同步进度、分歧、阻塞和下一步，帮助下一轮协作。",
+      "when_en": "Update a working team on progress, blockers, open questions or handoffs so colleagues can coordinate the next step.",
+      "purposes": [
+        "briefing",
+        "professional",
+        "research"
+      ],
+      "match": [
+        "团队(?:内部)?(?:简报|周报|进度|更新)|内部(?:团队)?(?:简报|汇报|周报)|组会(?:汇报)?|工作简报|站会|周报",
+        "team (?:update|briefing|status|digest)|internal (?:briefing|report|update)|stand[- ]?up|group meeting|weekly update",
+        "团队.{0,5}同步|团队简报|进展同步"
+      ],
+      "methods": [
+        "source-brief"
+      ],
+      "signals": {
+        "genre": [
+          "internal_report",
+          "team_update",
+          "weekly_update"
+        ],
+        "report_context": [
+          "internal"
+        ],
+        "artifact": [
+          "internal_report",
+          "team_update"
+        ]
+      },
+      "default_for_purposes": [],
+      "primary_purpose": "briefing"
+    },
+    {
+      "id": "writing-coursework",
+      "label_zh": "课程作业写作",
+      "label_en": "Coursework writing",
+      "when": "按照题干、评分要求和学生已有材料写作或修改作业文本。纯计算题可直接求解。",
+      "when_en": "Draft or revise a written assignment against its prompt, rubric and the learner’s supplied work. A calculation alone can be answered directly.",
+      "purposes": [
+        "coursework"
+      ],
+      "match": [
+        "作业(?:文字|文章|短文|报告|正文)|课程(?:作业|论文)|按.{0,12}评分(?:点|标准).{0,12}(?:写|作答)",
+        "coursework|written assignment|homework (?:essay|report)|class assignment"
+      ],
+      "methods": [],
+      "signals": {
+        "genre": [
+          "coursework",
+          "course_essay",
+          "assignment"
+        ],
+        "artifact": [
+          "coursework",
+          "written_assignment"
+        ]
+      },
+      "default_for_purposes": [
+        "coursework"
+      ],
+      "primary_purpose": "coursework"
+    },
+    {
+      "id": "writing-narrative",
+      "label_zh": "叙事创作",
+      "label_en": "Narrative writing",
+      "when": "创作或改写故事、小说、场景、对白或以经历为线索的个人叙事。",
+      "when_en": "Create or revise a story, scene, dialogue or personal narrative whose sequence and point of view carry the account.",
+      "purposes": [
+        "creative",
+        "coursework"
+      ],
+      "match": [
+        "小说|虚构创作|台词|故事片段|个人叙事|创作故事",
+        "fiction|short story|narrative scene|dialogue scene|personal narrative"
+      ],
+      "methods": [],
+      "signals": {
+        "genre": [
+          "fiction",
+          "novel",
+          "dialogue",
+          "personal_narrative",
+          "short_story"
+        ],
+        "reality_mode": [
+          "fictional"
+        ],
+        "artifact": [
+          "fiction",
+          "novel",
+          "short_story"
+        ]
+      },
+      "default_for_purposes": [],
+      "primary_purpose": "creative"
+    }
+  ],
+  "intent_precedence": [
+    [
+      "genre",
+      "artifact"
+    ],
+    [
+      "report_context",
+      "reality_mode"
+    ]
+  ]
+}

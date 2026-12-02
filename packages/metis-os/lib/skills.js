@@ -29,6 +29,7 @@ export function hashTree(root) {
   const hash = createHash('sha256');
   const walk = (dir, prefix) => {
     for (const name of readdirSync(dir).sort()) {
+      if (name === '__pycache__') continue;
       const path = join(dir, name);
       const stat = entry(path);
       const rel = prefix ? prefix + '/' + name : name;
@@ -167,30 +168,70 @@ function parseSkillArgs(args, usage) {
   return flags;
 }
 
-export function readScenarioCatalog() {
-  return JSON.parse(readFileSync(join(bundled, 'metis-router/references/scenarios.json'), 'utf8'));
+export function readWritingCatalog() {
+  return JSON.parse(readFileSync(join(bundled, 'writing/references/scenarios.json'), 'utf8'));
 }
 
-// Read only the routing index and the availability of the selected entry.
-// Inventory/installation calls still verify full bundle contents.
+export function readScenarioCatalog(writing = readWritingCatalog()) {
+  const catalog = JSON.parse(readFileSync(join(bundled, 'metis-router/references/scenarios.json'), 'utf8'));
+  return { ...catalog, scenarios: [...catalog.scenarios, writing.entry,
+    ...writing.scenarios.map(row => ({ ...row, group: writing.capability, skill: row.id }))] };
+}
+
+const matchesText = (row, text) => row.match.some(pattern => new RegExp(pattern, 'iu').test(text));
+
+// Inspect the request paragraph only. Quoted source text and named input genres
+// do not select the owner of a different requested output.
+export function writingSelection(request, writing = readWritingCatalog()) {
+  const brief = request.slice(0, 32768).replace(/^\[metis:writing-review\]\s*/u, '').split(/\r?\n\s*\r?\n|^```/mu, 1)[0];
+  const destinations = [...brief.matchAll(/(?:改写成|改成|整理成|写成|用于|改编成|(?:turn|rewrite|adapt).{0,40}?\binto\s+)([^。！？；\n]{1,100})/giu)];
+  const target = destinations.length ? destinations.at(-1)[1] : brief;
+  const names = new Set(brief.match(/(?<![a-z0-9-])writing-[a-z]+(?:-[a-z]+)*(?![a-z0-9-])/gu) ?? []);
+  const named = writing.scenarios.filter(row => names.has(row.id));
+  const matching = named.length ? named : writing.scenarios.filter(row => matchesText(row, target));
+  const scene = matching.length === 1 ? matching[0] : null;
+  const levels = (scene?.audiences ?? []).filter(row => matchesText(row, brief));
+  return { scene, audience: levels.length === 1 ? levels[0] : null };
+}
+
+export function writingPaths(scene, audience, lang) {
+  const dir = join(bundled, scene.id);
+  return [join(dir, lang === 'zh' ? 'SKILL.zh.md' : 'SKILL.md'),
+    ...(audience ? [join(dir, lang === 'zh' ? audience.guide_zh : audience.guide)] : [])];
+}
+
 function scenarioRoute(args) {
-  const usage = 'Usage: metis-os skills route [scenario-id] [--purpose purpose-id] [--lang en|zh]';
-  let lang = 'en';
-  let id, purpose;
+  const usage = 'Usage: metis-os skills route [scenario-id] [--purpose purpose-id] [--group operation-group] [--lang en|zh] [--scenario writing-id | --request text] [--audience general|enthusiast]';
+  const options = new Map();
+  let id;
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--lang') {
-      lang = args[++i];
-      if (!['en', 'zh'].includes(lang)) throw new Error(usage);
-    } else if (args[i] === '--purpose' && !purpose) {
-      purpose = args[++i];
-      if (!purpose || !NAME.test(purpose)) throw new Error(usage);
-    } else if (!id && NAME.test(args[i])) id = args[i];
+    const arg = args[i];
+    if (['--lang', '--purpose', '--group', '--scenario', '--request', '--audience'].includes(arg) && !options.has(arg)) {
+      const value = args[++i];
+      if (!value || value.startsWith('--') || (arg !== '--request' && !NAME.test(value))) throw new Error(usage);
+      options.set(arg, value);
+    } else if (!id && NAME.test(arg)) id = arg;
     else throw new Error(usage);
   }
-  const { scenarios, purposes } = readScenarioCatalog();
+  const lang = options.get('--lang') ?? 'en', purpose = options.get('--purpose');
+  if (!['en', 'zh'].includes(lang)) throw new Error(usage);
+  const writing = readWritingCatalog();
+  const selected = options.get('--scenario'), request = options.get('--request');
+  if ((selected || request) && (id !== 'writing' || (selected && request))) throw new Error(usage);
+  if (selected && !writing.scenarios.some(row => row.id === selected)) throw new Error('Unknown writing scenario: ' + selected);
+  const inferred = request ? writingSelection(request, writing) : {};
+  id = selected ?? inferred.scene?.id ?? id;
+  const audience = options.get('--audience') ?? inferred.audience?.id;
+  const publicLevel = audience && writing.scenarios.find(row => row.id === id)?.audiences?.find(row => row.id === audience);
+  if (audience && !publicLevel) throw new Error('This audience level belongs to a public-writing scenario: ' + audience);
+  const { scenarios, purposes } = readScenarioCatalog(writing);
+  const group = options.get('--group');
+  if (group && (id || !scenarios.some(row => row.group === group))) {
+    throw new Error('Choose one operation group: ' + [...new Set(scenarios.map(row => row.group))].join(', '));
+  }
   if (purpose && !Object.hasOwn(purposes, purpose)) throw new Error('Unknown purpose. Choose ' + Object.keys(purposes).join(', ') + '.');
   if (!id) {
-    const choices = purpose ? scenarios.filter(scene => scene.purposes.includes(purpose)) : scenarios;
+    const choices = scenarios.filter(scene => (!purpose || scene.purposes.includes(purpose)) && (!group || scene.group === group));
     return choices.map(scene => ({ group: scene.group, id: scene.id, skill: scene.skill,
       when: lang === 'zh' ? scene.when : scene.when_en }));
   }
@@ -208,6 +249,18 @@ function scenarioRoute(args) {
   if (!entry(source)?.isFile()) return { ...result, status: 'unavailable' };
   const translated = join(owner, 'SKILL.zh.md');
   result.files.push(lang === 'zh' && entry(translated)?.isFile() ? translated : source);
+  if (scene.skill === 'writing') {
+    const choices = writing.scenarios.filter(row => !purpose || row.purposes.includes(purpose));
+    return { ...result, status: 'choose-scene', choices: choices.map(row => ({
+      id: row.id, when: lang === 'zh' ? row.when : row.when_en,
+    })) };
+  }
+  if (publicLevel) {
+    const guide = writingPaths(scene, publicLevel, lang)[1];
+    if (!entry(guide)?.isFile()) throw new Error('Missing bundled audience guide: ' + guide);
+    result.audience = audience;
+    result.files.push(guide);
+  }
   if (scene.guide) {
     const guide = join(owner, lang === 'zh' ? scene.guide.replace(/\.md$/, '.zh.md') : scene.guide);
     if (!entry(guide)?.isFile()) throw new Error('Missing bundled scenario guide: ' + guide);

@@ -45,6 +45,8 @@ test('missing review or foundations guides prevent installation before project c
   assert.throws(() => isolated.installWorkflow({ project: root, runtime: 'codex' }), /Missing runtime asset:.*scenarios\.json/);
   mkdirSync(join(bundle, 'skills/metis-router/references'), { recursive: true });
   copyFileSync(resolve(repo, 'packages/metis-os/skills/metis-router/references/scenarios.json'), join(bundle, 'skills/metis-router/references/scenarios.json'));
+  assert.throws(() => isolated.installWorkflow({ project: root, runtime: 'codex' }), /Missing runtime asset:.*writing.*scenarios\.json/);
+  cpSync(resolve(repo, 'packages/metis-os/skills/writing'), join(bundle, 'skills/writing'), { recursive: true });
   assert.ok(isolated.installWorkflow({ project: root, runtime: 'codex' }).changed_files > 0);
 });
 
@@ -55,7 +57,7 @@ test('a relocated package resolves optional guides relative to itself and binds 
   mkdirSync(root, { recursive: true });
   mkdirSync(bundle, { recursive: true });
   writeFileSync(join(bundle, 'package.json'), '{"type":"module"}');
-  for (const name of ['lib', 'bin', 'workflows', 'skills/prose-audit', 'skills/source-brief', 'skills/metis-router']) {
+  for (const name of ['lib', 'bin', 'workflows', 'skills/prose-audit', 'skills/source-brief', 'skills/metis-router', 'skills/writing']) {
     cpSync(resolve(repo, 'packages/metis-os', name), join(bundle, name), { recursive: true });
   }
   const isolated = await import(pathToFileURL(join(bundle, 'lib/workflows.js')).href);
@@ -78,7 +80,7 @@ test('a relocated package resolves optional guides relative to itself and binds 
     const path = join(bundle, 'skills/source-brief/references', file);
     const bytes = readFileSync(path);
     assert.ok(!injected.includes(bytes.toString('utf8')));
-    assert.ok(injected.includes(path));
+    assert.ok(!injected.includes(path), 'A citation audit does not need drafting foundations');
     assert.equal(state.sources[key], undefined);
   }
   assert.equal(state.revision_count, 0);

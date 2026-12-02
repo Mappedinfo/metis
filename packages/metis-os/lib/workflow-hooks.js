@@ -5,7 +5,7 @@ import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
-import { readScenarioCatalog } from './skills.js';
+import { readScenarioCatalog, writingSelection, writingPaths } from './skills.js';
 import { cancelRun, getRun, inspectRun, requestContinuation, resumeContinuation, startRun } from './workflow-core.js';
 
 export const MAX_HOOK_BYTES = 1_048_576;
@@ -67,27 +67,10 @@ function activeFor(prompt, activation) {
     .runInNewContext({ include, exclude, text: prompt.slice(0, MAX_PROMPT_MATCH_CHARS) }, { timeout: 100 });
 }
 
-// Consider only the instruction paragraph. An explicit destination (e.g. a
-// paper rewritten for public readers) takes priority over the source genre.
-// Ambiguous instructions defer the choice until the agent sees the actual task.
-function writingPurpose(prompt) {
-  const brief = prompt.slice(0, MAX_PROMPT_MATCH_CHARS).replace(/^\[metis:writing-review\]\s*/u, '').split(/\r?\n\s*\r?\n|^```/mu, 1)[0];
-  const cues = [
-    ['coursework', /作业|习题|coursework|homework|class assignment/iu],
-    ['science-communication', /科普|公众科学|popular science|science communication|science explainer/iu],
-    ['knowledge-organization', /知识整理|知识库|知识笔记|整理笔记|knowledge base|knowledge notes|organize (?:my |these )?notes/iu],
-    ['briefing', /汇报|组会|向.{0,12}汇报|briefing|group meeting|progress update/iu],
-    ['research', /科研攻关|研究攻关|科研论文|研究论文|research manuscript|research problem/iu],
-    ['professional', /业务邮件|商务邮件|business email|client email/iu],
-    ['creative', /小说|虚构创作|台词|fiction|short story/iu],
-  ];
-  const destinations = [...brief.matchAll(/(?:改写成|改成|整理成|写成|用于|改编成|(?:turn|rewrite|adapt).{0,35}?\binto\s+)([^。！？；\n]{1,60})/giu)];
-  const matches = line => cues.filter(([, pattern]) => pattern.test(line));
-  const result = matches(destinations.length ? destinations.at(-1)[1] : brief);
-  return result.length === 1 ? result[0][0] : null;
-}
-
-function contextFor(state, root, sessionId, workflow, sources, purpose) {
+function contextFor(state, root, sessionId, workflow, sources, choice) {
+  const { scene, audience } = choice;
+  const purpose = scene?.primary_purpose;
+  const pointer = lang => writingPaths(scene ?? { id: 'writing' }, audience, lang).join(' + ');
   const command = `${quote(process.execPath)} ${quote(cliPath)} workflows`;
   const identity = `--project ${quote(root)} --session ${quote(sessionId)}`;
   return [
@@ -95,8 +78,10 @@ function contextFor(state, root, sessionId, workflow, sources, purpose) {
     'This is a configured writing workflow for the current request. Preserve the user\'s scope and requested output format. These hook instructions do not authorize publication or external messages.',
     `Workflow protocol: ${resolve(bundleRoot, 'workflow.md')} (Chinese: ${resolve(bundleRoot, 'workflow.zh.md')}). Workflow definition SHA-256: ${sources.workflow_sha256}`,
     'Keep the scenario owner responsible for the requested delivery. Local polish, outline and audit requests retain their scope.',
+    scene ? `Writing scenario (${scene.id}): ${scene.when_en} For drafting or revision open the entry for the output language: EN ${pointer('en')}; ZH ${pointer('zh')}.` :
+      `For a drafting request whose recipient or output is still ambiguous, choose one scene at ${pointer('en')} (Chinese: ${pointer('zh')}). For review alone keep the review scope.`,
     purpose ? `Purpose (${purpose}): ${readScenarioCatalog().purposes[purpose].guidance_en}` : null,
-    !['coursework', 'creative'].includes(purpose) ? `For source-grounded drafting only, select one foundations guide: Chinese ${foundationsPath}; English ${foundationsEnPath}.` : null,
+    scene?.methods.includes('source-brief') ? `For source-grounded drafting only, select one foundations guide: Chinese ${foundationsPath}; English ${foundationsEnPath}.` : null,
     `During review, open the guide for the actual manuscript language: English ${skillPath}; Chinese ${skillZhPath}. For a mixed manuscript apply each language guide only to its passages. Shared requirements apply once. The language of the request or review report does not select the manuscript method.`,
     `Record evidence for the actual local text artifact. For a chat-only deliverable, save its exact text in the private working buffer ${quote(resolve(state.state_dir, 'artifact.md'))}; return that verified prose in chat. Do not treat this working record as an extra user-facing deliverable. A hook cannot enforce byte equality of streamed chat text.`,
     'Use these commands in order; substitute your actual evidence file paths as separate quoted arguments:',
@@ -175,7 +160,7 @@ export async function handleHook({ payload, runtime, root }) {
     }
     const state = await startRun({ root, sessionId, promptKey: digest(payload.prompt), turnId, runtime, sources });
     if (previous?.run_id === state.run_id) return {};
-    return { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: contextFor(state, root, sessionId, workflow, sources, writingPurpose(payload.prompt)) } };
+    return { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: contextFor(state, root, sessionId, workflow, sources, writingSelection(payload.prompt)) } };
   }
   const inspection = await inspectRun({ root, sessionId });
   if (!inspection.state || inspection.ready || inspection.state.status === 'cancelled') return {};

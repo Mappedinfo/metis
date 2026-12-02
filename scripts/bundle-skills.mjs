@@ -2,7 +2,7 @@
 // packages/metis-os/skills: npm pack regenerates it before creating a tarball.
 import { readdirSync, readFileSync, mkdirSync, writeFileSync, rmSync, lstatSync, cpSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { resolve, join } from 'node:path';
+import { basename, resolve, join } from 'node:path';
 import { hashTree } from '../packages/metis-os/lib/skills.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -24,7 +24,7 @@ const entries = skills.map((name) => {
 const manifest = JSON.stringify({ schema_version: 1, skills: entries.map(({ name, sha256 }) => ({ name, sha256 })) }, null, 2) + '\n';
 
 function treeFiles(dir, prefix = '') {
-  return readdirSync(dir).sort().flatMap((name) => {
+  return readdirSync(dir).filter(name => name !== '__pycache__').sort().flatMap((name) => {
     const path = join(dir, name);
     const stat = lstatSync(path);
     const rel = prefix ? prefix + '/' + name : name;
@@ -60,7 +60,7 @@ if (process.argv.includes('--check')) {
     if (error.code !== 'ENOENT') throw error;
   }
   mkdirSync(dest, { recursive: true });
-  for (const { name, dir } of entries) cpSync(dir, join(dest, name), { recursive: true });
+  for (const { name, dir } of entries) cpSync(dir, join(dest, name), { recursive: true, filter: path => basename(path) !== '__pycache__' });
   writeFileSync(join(dest, 'manifest.json'), manifest);
   console.log(`Bundled ${entries.length} canonical skills into ${resolve(dest)}.`);
 }

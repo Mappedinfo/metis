@@ -82,7 +82,8 @@ Usage:
   metis-os init --link <path>      Symlink USER.md to your canonical personal file
   metis-os profiles install [--force]  Install shared styles in ./profiles
   metis-os profiles path <name>   Print an installed profile's absolute path
-  metis-os skills route [scenario-id] [--purpose purpose-id] [--lang en|zh]
+  metis-os skills route [scenario-id] [--purpose purpose-id] [--group operation-group] [--lang en|zh]
+  metis-os skills route writing [--scenario writing-id | --request text] [--audience general|enthusiast]
       List scenarios or resolve one owner and its applicable guides
   metis-os skills install [--force] [--dir <path>] [--skill <name> ...]
       Link the bundled skills into an agent skill directory (~/.agents/skills)

@@ -163,3 +163,27 @@ the person described in `USER.md`. See
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+Use `metis-os skills route --group experiments --purpose research` to see
+reproduction preparation, execution and run review as separate workflows.
+The `group` field in the unfiltered listing gives the other operation families.
+
+## Writing scenarios
+
+Use `metis-os skills route writing` for the eight reader-facing deliverables. A
+host can name an individual skill directly, for example `$writing-internal-report`.
+To resolve a supplied brief or a known scene from the parent:
+
+```sh
+metis-os skills route writing --request "Draft a client email asking for confirmation"
+metis-os skills route writing --scenario writing-public --audience enthusiast --lang zh
+metis-os skills route writing-formal-report
+```
+
+The [writing catalog](skills/writing/references/scenarios.json) is the shared
+classification source. Its optional [Python reader](skills/writing/scripts/select_scene.py)
+exposes `choose_scene(intent)` and `choose_audience(intent)` for structured host
+intents. A general briefing with no recipient stays unresolved. A request to
+design an experiment or run a meeting stays with that operation. The opt-in
+writing-review hook points to the selected scenario when it can identify the
+requested text. Installing the skill package alone does not enable the hook.

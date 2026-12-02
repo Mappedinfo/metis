@@ -49,6 +49,20 @@ Use the same absolute CLI path for `init` to use the corrected source version.
 Release readiness and the currently published version are tracked in the
 [project handoff](HANDOFF.md); maintainers should read it before continuing work.
 
+## Writing
+
+[Writing](skills/writing/SKILL.md) selects one workflow for the intended text:
+research prose, correspondence, public-platform writing, knowledge notes,
+formal reports, internal updates, coursework or narrative. Each is also a
+standalone skill. The [scenario catalog](skills/writing/references/scenarios.json)
+records their boundaries. Public writing has separate guides for newcomers
+and informed enthusiasts.
+
+```sh
+metis-os skills route writing --request "Draft a client email asking for confirmation"
+metis-os skills route writing-public --audience enthusiast --lang zh
+```
+
 ## What's here
 
 | Path | What |

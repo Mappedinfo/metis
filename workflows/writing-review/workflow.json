@@ -14,7 +14,10 @@
       "(?:整理|梳理)[^\\n]{0,40}(?:成|为)(?:一篇|一份)?(?:文章|知识笔记|科普文章)",
       "\\b(?:write|draft|rewrite|polish|revise|edit|translate)\\b[^\\n]{0,80}\\b(?:article|draft|copy|email|letter|paragraph|abstract|report|description|introduction|post|blog|speech|text|prose)\\b",
       "(?:整理|梳理|改写|润色)[^\\n]{0,32}(?:科普(?:类|文章|稿|文字)|小说(?:稿|片段|文字)|教学讲稿|技术说明稿)",
-      "(?:写|起草|撰写|改写|润色|整理)[^\\n]{0,40}(?:工作简报|组会汇报|进度汇报|科研攻关报告|作业文字|知识笔记)"
+      "(?:写|起草|撰写|改写|润色|整理)[^\\n]{0,40}(?:工作简报|组会汇报|进度汇报|科研攻关报告|作业文字|知识笔记)",
+      "^\\s*\\$writing(?:-[a-z]+)*\\b",
+      "(?:写|起草|撰写|改写|润色)[^\\n]{0,40}(?:周报|对接函|正式汇报|团队简报|概念页|作业短文|公众专栏|科普稿|小说|验收报告)",
+      "\\b(?:draft|write|revise|prepare|polish)\\b[^\\n]{0,60}\\b(?:team update|briefing|concept note|assignment|short story|public post|decision paper)\\b"
     ],
     "exclude": [
       "^\\s*(?:解释|介绍一下|什么是|是否有|如何配置|怎么安装|how does|what is|explain how|how to configure|how to install)",

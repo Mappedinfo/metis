@@ -70,15 +70,14 @@ The agreement changes neither authorization nor the substantive research method.
 
 ### 1. Choose the delivery owner, then identify unresolved work
 
-For one writing deliverable, choose a scenario owner that stays responsible:
-`source-brief` for a material-driven article about an event, history or other
-topic, `concept-note` for a systematic explanation of one object regardless of
-whether material was supplied or gathered, or another
-writing scenario with a complete delivery contract. The owner reuses
-[shared writing judgment](../source-brief/references/writing-foundations.en.md)
-and applicable review methods internally. Situation, organization, drafting and
-review are not four scenarios taking turns owning the same article. An outline,
-diagnosis or audit-only request selects that operation without adding full drafting.
+For one writing deliverable, enter [writing](../writing/SKILL.md) or the named
+scenario directly. The intended product selects one owner. For example, a
+counterpart’s reply, a working team’s next move and a formal review decision
+call for different manuscripts. Selective source synthesis (`source-brief`),
+conceptual explanation (`concept-note`) and shaping supported research claims
+(`research-story`) remain available as explicit methods. Keep drafting and
+revision with the same scene. An outline, diagnosis or audit-only request ends
+with that operation.
 
 For genuinely different artifacts, independent analyses or experiments, continue
 using the resource lifecycle to identify prerequisites and phase owners:

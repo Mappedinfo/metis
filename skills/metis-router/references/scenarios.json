@@ -227,10 +227,9 @@
     {
       "id": "fiction-draft",
       "group": "writing",
-      "skill": null,
-      "when": "创作小说或虚构场景，交给宿主的叙事创作能力",
-      "when_en": "Hand off original fiction to a host creative-writing capability.",
-      "handoff": "creative-writing",
+      "skill": "writing-narrative",
+      "when": "创作小说或虚构场景，由叙事写作负责。",
+      "when_en": "Draft an original fictional scene with the narrative writing skill.",
       "purposes": [
         "coursework",
         "creative"
@@ -378,9 +377,9 @@
     {
       "id": "briefing-note",
       "group": "writing",
-      "skill": "source-brief",
-      "when": "将进展、证据和待决事项整理为给特定听众的文字或发言稿",
-      "when_en": "Brief a specific audience on progress, evidence and decisions in prose or speaking notes.",
+      "skill": "writing",
+      "when": "需先确定汇报稿是正式审阅还是团队同步",
+      "when_en": "Select the report manuscript for formal review or internal team coordination.",
       "purposes": [
         "briefing",
         "professional"

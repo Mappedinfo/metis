@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readScenarioCatalog } from '../lib/skills.js';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const cli = join(packageRoot, 'bin/metis-os.js');
@@ -17,7 +18,7 @@ function route(...args) {
 test('every bundled capability has a scenario and resolves to only its own resources in each language', () => {
   const manifest = JSON.parse(readFileSync(join(bundle, 'manifest.json'), 'utf8'));
   const bundled = new Set(manifest.skills.map(row => row.name));
-  const catalog = JSON.parse(readFileSync(join(bundle, 'metis-router/references/scenarios.json'), 'utf8')).scenarios;
+  const catalog = readScenarioCatalog().scenarios;
   const list = route();
   assert.equal(new Set(list.map(s => s.id)).size, list.length);
   assert.deepEqual(new Set(catalog.filter(s => s.skill && (!s.optional || bundled.has(s.skill))).map(s => s.skill)), bundled);
@@ -29,7 +30,7 @@ test('every bundled capability has a scenario and resolves to only its own resou
         assert.deepEqual(selected.files, []);
         continue;
       }
-      assert.equal(selected.status, 'ready');
+      assert.equal(selected.status, scene.skill === 'writing' ? 'choose-scene' : 'ready');
       assert.equal(selected.skill, scene.skill);
       assert.equal(selected.files.length, scene.skill === 'mv-producer' ? 2 : 1);
       for (const file of selected.files) {
@@ -46,7 +47,7 @@ test('every bundled capability has a scenario and resolves to only its own resou
 test('neighboring outputs select distinct owners and the music stage keeps its method separate', () => {
   const expected = {
     'source-article': 'source-brief', 'explain-concept': 'concept-note', proofread: 'prose-audit',
-    'fiction-draft': null, 'research-narrative': 'research-story', 'manuscript-review': 'manuscript-review',
+    'fiction-draft': 'writing-narrative', 'research-narrative': 'research-story', 'manuscript-review': 'manuscript-review',
     'prepare-data': 'data-preparation', 'explore-data': 'exploratory-analysis',
     'prepare-reproduction': 'taskbook-reproduce', 'execute-experiment': 'experiment-run', 'audit-run': 'run-review',
     'table-chart': 'table-chart', 'scientific-plot': 'scientific-plot', 'research-diagram': 'research-diagram',
@@ -92,7 +93,7 @@ test('purpose filters precede the operation and keep a valid host handoff', () =
     assert.ok(choices.some(s => s.id === match));
     assert.ok(!choices.some(s => s.id === other));
     const chosen = route(match, '--purpose', purpose, '--lang', 'zh');
-    assert.ok(['ready', 'handoff'].includes(chosen.status));
+    assert.ok(['ready', 'handoff', 'choose-scene'].includes(chosen.status));
     assert.ok(chosen.guidance);
     const excluded = route(other, '--purpose', purpose);
     assert.equal(excluded.status, 'outside-purpose');
