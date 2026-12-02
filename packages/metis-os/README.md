@@ -91,6 +91,18 @@ continuation can recover a missed check, but cannot hide text already streamed.
 See the repository's [bilingual workflow guide](https://github.com/mappedinfo/metis/tree/main/workflows)
 for the complete protocol, supported text formats and recovery behavior.
 
+## Select skills by purpose and output
+
+Use `metis-os skills route --purpose coursework --lang zh` to list applicable
+outputs, then `metis-os skills route coursework-answer --purpose coursework --lang zh`
+to see the host handoff for answering an exercise. Purpose IDs are `research`,
+`coursework`, `science-communication`, `knowledge-organization`, `briefing`,
+`professional` and `creative`. Omit the purpose to see the complete catalog.
+A ready result names files in the current bundle; use `skills list` to inspect
+host links. An outside-purpose result opens no files. When an explicit request
+changes the purpose, resolve it using that purpose. This command reads the
+index and returns paths without opening specialist instructions or changing a project.
+
 ## Shared skills
 
 `metis-os skills install` symlinks the skills bundled with the package

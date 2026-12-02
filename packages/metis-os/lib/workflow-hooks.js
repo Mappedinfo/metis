@@ -5,6 +5,7 @@ import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
+import { readScenarioCatalog } from './skills.js';
 import { cancelRun, getRun, inspectRun, requestContinuation, resumeContinuation, startRun } from './workflow-core.js';
 
 export const MAX_HOOK_BYTES = 1_048_576;
@@ -66,24 +67,41 @@ function activeFor(prompt, activation) {
     .runInNewContext({ include, exclude, text: prompt.slice(0, MAX_PROMPT_MATCH_CHARS) }, { timeout: 100 });
 }
 
-function contextFor(state, root, sessionId, workflow, { skill, skillZh, foundations, foundationsEn, instructions, sources }) {
+// Consider only the instruction paragraph. An explicit destination (e.g. a
+// paper rewritten for public readers) takes priority over the source genre.
+// Ambiguous instructions defer the choice until the agent sees the actual task.
+function writingPurpose(prompt) {
+  const brief = prompt.slice(0, MAX_PROMPT_MATCH_CHARS).replace(/^\[metis:writing-review\]\s*/u, '').split(/\r?\n\s*\r?\n|^```/mu, 1)[0];
+  const cues = [
+    ['coursework', /作业|习题|coursework|homework|class assignment/iu],
+    ['science-communication', /科普|公众科学|popular science|science communication|science explainer/iu],
+    ['knowledge-organization', /知识整理|知识库|知识笔记|整理笔记|knowledge base|knowledge notes|organize (?:my |these )?notes/iu],
+    ['briefing', /汇报|组会|向.{0,12}汇报|briefing|group meeting|progress update/iu],
+    ['research', /科研攻关|研究攻关|科研论文|研究论文|research manuscript|research problem/iu],
+    ['professional', /业务邮件|商务邮件|business email|client email/iu],
+    ['creative', /小说|虚构创作|台词|fiction|short story/iu],
+  ];
+  const destinations = [...brief.matchAll(/(?:改写成|改成|整理成|写成|用于|改编成|(?:turn|rewrite|adapt).{0,35}?\binto\s+)([^。！？；\n]{1,60})/giu)];
+  const matches = line => cues.filter(([, pattern]) => pattern.test(line));
+  const result = matches(destinations.length ? destinations.at(-1)[1] : brief);
+  return result.length === 1 ? result[0][0] : null;
+}
+
+function contextFor(state, root, sessionId, workflow, sources, purpose) {
   const command = `${quote(process.execPath)} ${quote(cliPath)} workflows`;
   const identity = `--project ${quote(root)} --session ${quote(sessionId)}`;
   return [
     `Metis writing-review workflow ${workflow.version}; run_id: ${state.run_id}.`,
     'This is a configured writing workflow for the current request. Preserve the user\'s scope and requested output format. These hook instructions do not authorize publication or external messages.',
-    instructions,
-    `Workflow definition SHA-256: ${sources.workflow_sha256}\nWorkflow instructions SHA-256: ${sources.instructions_sha256}`,
-    'The existing writing scenario owns complete delivery. Situation, information organization and review are internal modules, not successive task owners or additional review passes. Choose the shared module language you can use effectively; the Chinese source and English translation express the same requirements. Preserve audit-only, outline-only and local-polish scope.',
-    `Shared writing judgment, Chinese source: ${foundationsPath}\nSHA-256: ${sources.foundations_sha256}\n\n${foundations}`,
-    `Shared writing judgment, synchronized English translation: ${foundationsEnPath}\nSHA-256: ${sources.foundations_en_sha256}\n\n${foundationsEn}`,
-    'One prose-audit skill uses a shared review framework and separately written language guides. Select treatment from the actual manuscript language, independently of request, report, guide language, or genre. For mixed prose, apply each treatment to its actual sentences or passages. Shared requirements apply once; providing both guides does not add passes or revision budget.',
-    `English processing guide and discovery entry: ${skillPath}\nSHA-256: ${sources.skill_sha256}\n\n${skill}`,
-    `Chinese processing guide: ${skillZhPath}\nSHA-256: ${sources.skill_zh_sha256}\n\n${skillZh}`,
+    `Workflow protocol: ${resolve(bundleRoot, 'workflow.md')} (Chinese: ${resolve(bundleRoot, 'workflow.zh.md')}). Workflow definition SHA-256: ${sources.workflow_sha256}`,
+    'Keep the scenario owner responsible for the requested delivery. Local polish, outline and audit requests retain their scope.',
+    purpose ? `Purpose (${purpose}): ${readScenarioCatalog().purposes[purpose].guidance_en}` : null,
+    !['coursework', 'creative'].includes(purpose) ? `For source-grounded drafting only, select one foundations guide: Chinese ${foundationsPath}; English ${foundationsEnPath}.` : null,
+    `During review, open the guide for the actual manuscript language: English ${skillPath}; Chinese ${skillZhPath}. For a mixed manuscript apply each language guide only to its passages. Shared requirements apply once. The language of the request or review report does not select the manuscript method.`,
     `Record evidence for the actual local text artifact. For a chat-only deliverable, save its exact text in the private working buffer ${quote(resolve(state.state_dir, 'artifact.md'))}; return that verified prose in chat. Do not treat this working record as an extra user-facing deliverable. A hook cannot enforce byte equality of streamed chat text.`,
     'Use these commands in order; substitute your actual evidence file paths as separate quoted arguments:',
     `${command} capture ${identity} --artifact '<draft path>'`,
-    `LaTeX citation checker: ${citationCheckerPath}\nSHA-256: ${sources.citation_checker_sha256}\nFor an accepted LaTeX citation-placement task, read ${quote(citationGuidePath)} or ${quote(citationGuideZhPath)} and run: python3 ${quote(citationCheckerPath)} '<explicit .tex path or directory>' --json. Default citation groups are warning candidates. Add --separate-attribution only for an accepted project policy, and --methods '<project registry JSON>' only for an accepted per-occurrence method identity policy. Keep the registry and table exporter in the project; retain result-source citations. This is a conditional command, not an executed scan, enabled project policy, or verification of a LaTeX build. No extra hook is required; if Python is unavailable, use the same bounded manual fallback.`,
+    sources.citation_checker_sha256 ? `LaTeX citation checker: ${citationCheckerPath}\nSHA-256: ${sources.citation_checker_sha256}\nFor an accepted LaTeX citation-placement task, read ${quote(citationGuidePath)} or ${quote(citationGuideZhPath)} and run: python3 ${quote(citationCheckerPath)} '<explicit .tex path or directory>' --json. Default citation groups are warning candidates. Add --separate-attribution only for an accepted project policy, and --methods '<project registry JSON>' only for an accepted per-occurrence method identity policy. Keep the registry and table exporter in the project; retain result-source citations. This is a conditional command, not an executed scan, enabled project policy, or verification of a LaTeX build. No extra hook is required; if Python is unavailable, use the same bounded manual fallback.` : null,
     `After the full semantic read, use a local Python 3.10+ runtime when available: python3 ${quote(scannerPath)} ${quote(resolve(state.state_dir, 'draft.txt'))} --genre '<general|academic|explain selected from the task>' --json. This loads ${quote(rulesPath)}; inspect returned spans and policy_action in context. If Python is unavailable, read those fixed rules once and record the bounded manual fallback. Do not install a runtime, recreate an SOP or infer genre from language. After a revision, scan the actual delivery artifact once with the same genre. These instructions supply a command; workflow receipts do not prove scanner execution.`,
     `${command} review ${identity} --file '<review JSON path>'`,
     `${command} revise ${identity}  # only after the single authorized revision to the same artifact, if needed`,
@@ -93,7 +111,7 @@ function contextFor(state, root, sessionId, workflow, { skill, skillZh, foundati
     'The capture result provides run_id and draft_sha256. Review JSON must be {"schema_version":1,"run_id":"<current run>","draft_sha256":"<captured hash>","coverage":"full","findings":[{"id":"F1","location":"<location>","quote":"<exact nonempty draft excerpt>","decision":"keep|revise|unresolved","reason":"<contextual reason>"}],"summary":"<actual review summary>"}. Use an empty findings array if full reading finds no issue; do not invent a finding.',
     'After reading the final artifact, verification JSON must be {"schema_version":1,"run_id":"<current run>","artifact_sha256":"<current artifact hash>","review_sha256":"<recorded review hash>","checks":{"full_text":true,"facts_preserved":true,"quotes_preserved":true,"scope_preserved":true},"notes":"<what was actually checked>"}. Record only checks you performed. Status supplies the relevant hashes. A stale receipt cannot verify changed prose.',
     `At most ${workflow.max_revisions} revision and ${workflow.max_continuations} hook continuation. Do not claim reviewed/verified completion when evidence is missing or a check fails. The Stop hook checks records at the turn boundary; it cannot suppress already streamed text.`,
-  ].join('\n\n');
+  ].filter(Boolean).join('\n\n');
 }
 
 /** Return one event-specific JSON response; never execute a model or modify prose. */
@@ -142,21 +160,22 @@ export async function handleHook({ payload, runtime, root }) {
     }
     if (!activeFor(payload.prompt, config.activation ?? workflow.activation)) return {};
     const turnId = typeof payload.turn_id === 'string' && payload.turn_id ? payload.turn_id : null;
-    const skill = readFileSync(skillPath, 'utf8');
-    const skillZh = readFileSync(skillZhPath, 'utf8');
-    const foundations = readFileSync(foundationsPath, 'utf8');
-    const foundationsEn = readFileSync(foundationsEnPath, 'utf8');
-    const instructions = readFileSync(resolve(bundleRoot, 'workflow.md'), 'utf8');
+    // Bind only the common workflow and an explicitly requested citation tool.
+    // A prompt alone cannot establish the language of an unseen manuscript.
     const sources = {
-      skill_name: workflow.skill, skill_sha256: digest(skill), skill_zh_sha256: digest(skillZh),
-      foundations_sha256: digest(foundations), foundations_en_sha256: digest(foundationsEn),
+      skill_name: workflow.skill,
       workflow_sha256: digest(readFileSync(resolve(bundleRoot, 'workflow.json'))),
-      instructions_sha256: digest(instructions),
-      citation_checker_sha256: digest(readFileSync(citationCheckerPath)),
+      instructions_sha256: digest(readFileSync(resolve(bundleRoot, 'workflow.md'))),
     };
+    const request = payload.prompt.slice(0, MAX_PROMPT_MATCH_CHARS).split(/\r?\n\s*\r?\n|^```/mu, 1)[0];
+    const citationRequest = /(?:check|audit|review|verify|校对|核对|检查|审查|修正|修订|补全).{0,70}(?:citations?|attribution|引文|引用|归属|归因)/iu;
+    const skipCitations = /(?:do not|don't|skip|without|无需|不用|不要|跳过).{0,45}(?:citations?|attribution|引文|引用|归属|归因)/iu;
+    if (/(?:LaTeX|\.tex\b)/iu.test(request) && citationRequest.test(request) && !skipCitations.test(request)) {
+      sources.citation_checker_sha256 = digest(readFileSync(citationCheckerPath));
+    }
     const state = await startRun({ root, sessionId, promptKey: digest(payload.prompt), turnId, runtime, sources });
     if (previous?.run_id === state.run_id) return {};
-    return { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: contextFor(state, root, sessionId, workflow, { skill, skillZh, foundations, foundationsEn, instructions, sources }) } };
+    return { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: contextFor(state, root, sessionId, workflow, sources, writingPurpose(payload.prompt)) } };
   }
   const inspection = await inspectRun({ root, sessionId });
   if (!inspection.state || inspection.ready || inspection.state.status === 'cancelled') return {};

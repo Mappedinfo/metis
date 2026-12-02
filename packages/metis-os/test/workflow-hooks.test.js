@@ -68,14 +68,14 @@ test('default auto activation recognizes knowledge articles but not inquiry or s
   }
 });
 
-test('writing entry injects complete review guides and shared foundations with exact hashes once', async (t) => {
+test('writing entry provides bounded pointers while leaving specialist bodies unopened', async (t) => {
   const context = fixture(t);
   const result = await handleHook(context);
   assert.equal(result.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
-  assert.ok(result.hookSpecificOutput.additionalContext.includes(skill));
-  assert.ok(result.hookSpecificOutput.additionalContext.includes(skillZh));
-  assert.ok(result.hookSpecificOutput.additionalContext.includes(foundations));
-  assert.ok(result.hookSpecificOutput.additionalContext.includes(foundationsEn));
+  assert.ok(!result.hookSpecificOutput.additionalContext.includes(skill));
+  assert.ok(!result.hookSpecificOutput.additionalContext.includes(skillZh));
+  assert.ok(!result.hookSpecificOutput.additionalContext.includes(foundations));
+  assert.ok(!result.hookSpecificOutput.additionalContext.includes(foundationsEn));
   assert.doesNotMatch(result.hookSpecificOutput.additionalContext, /Authoritative English skill/);
   assert.match(result.hookSpecificOutput.additionalContext, /workflows capture/);
   assert.match(result.hookSpecificOutput.additionalContext, /detect\.py'.*draft\.txt'.*--genre/s);
@@ -87,11 +87,12 @@ test('writing entry injects complete review guides and shared foundations with e
   assert.match(result.hookSpecificOutput.additionalContext, /artifact\.md/);
   assert.ok(result.hookSpecificOutput.additionalContext.includes("'\\''"), 'apostrophe-bearing project path is shell quoted');
   const first = await getRun({ root: context.root, sessionId: context.payload.session_id });
-  assert.equal(first.sources.skill_sha256, digest(skill));
-  assert.equal(first.sources.skill_zh_sha256, digest(skillZh));
-  assert.equal(first.sources.foundations_sha256, digest(foundations));
-  assert.equal(first.sources.foundations_en_sha256, digest(foundationsEn));
-  assert.equal(first.sources.citation_checker_sha256, digest(readFileSync(new URL('../skills/prose-audit/scripts/check_citations.py', import.meta.url))));
+  assert.equal(first.sources.skill_sha256, undefined);
+  assert.equal(first.sources.skill_zh_sha256, undefined);
+  assert.equal(first.sources.foundations_sha256, undefined);
+  assert.equal(first.sources.foundations_en_sha256, undefined);
+  assert.equal(first.sources.citation_checker_sha256, undefined);
+  assert.doesNotMatch(result.hookSpecificOutput.additionalContext, /check_citations\.py|learning-review\.zh\.md|Vocal-stem ASR/);
   assert.deepEqual(await handleHook(context), {});
   assert.equal((await getRun({ root: context.root, sessionId: context.payload.session_id })).run_id, first.run_id);
 });
@@ -115,6 +116,20 @@ test('conditional citation command reaches a bundled checker with a project-owne
   assert.match(injected, /conditional command, not an executed scan/);
   assert.match(injected, /--methods '<project registry JSON>'/);
   assert.equal((await getRun({ root: context.root, sessionId: context.payload.session_id })).status, 'drafting');
+});
+
+test('source text or an explicit exclusion does not request the citation workflow', async (t) => {
+  for (const prompt of [
+    '[metis:writing-review]\n整理科普文字。不要检查 LaTeX 引用。',
+    '[metis:writing-review]\nPolish this paragraph.\n\nOur tool checks LaTeX citations.',
+    '[metis:writing-review]\n改写小说片段，保留对白。',
+  ]) {
+    const context = fixture(t);
+    context.payload.prompt = prompt;
+    const result = await handleHook(context);
+    assert.ok(!result.hookSpecificOutput.additionalContext.includes('check_citations.py'));
+    assert.equal((await getRun({ root: context.root, sessionId: context.payload.session_id })).sources.citation_checker_sha256, undefined);
+  }
 });
 
 test('a pre-foundations active run retains its identity and does not invent module-loading evidence', async (t) => {
@@ -143,8 +158,10 @@ test('request language does not filter out a manuscript language guide', async (
     context.payload.prompt = prompt;
     const result = await handleHook(context);
     const injected = result.hookSpecificOutput.additionalContext;
-    assert.ok(injected.includes(skill));
-    assert.ok(injected.includes(skillZh));
+    assert.ok(!injected.includes(skill));
+    assert.ok(!injected.includes(skillZh));
+    assert.match(injected, /prose-audit\/SKILL\.md/);
+    assert.match(injected, /prose-audit\/SKILL\.zh\.md/);
     assert.match(injected, /Shared requirements apply once/);
     assert.match(injected, /actual manuscript language/);
     assert.equal((await getRun({ root: context.root, sessionId: context.payload.session_id })).revision_count, 0);
@@ -304,4 +321,30 @@ test('hook CLI emits protocol JSON only and rejects malformed or oversized input
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stderr, '');
   assert.equal(JSON.parse(result.stdout).hookSpecificOutput.hookEventName, 'UserPromptSubmit');
+});
+
+test('writing hook selects one purpose from the requested output before specialist guidance', async t => {
+  const pairs = [
+    ['撰写科研攻关报告，记录这次消融实验。', 'research'],
+    ['请润色这段作业文字，保留我的解法。', 'coursework'],
+    ['将这篇论文改写成科普文章，面向中学生。', 'science-communication'],
+    ['请把笔记整理成知识笔记。', 'knowledge-organization'],
+    ['从这些结果写一份组会汇报。', 'briefing'],
+    ['请润色小说片段，其余留给作者。', 'creative'],
+  ];
+  for (const [request, purpose] of pairs) {
+    const ctx = fixture(t, { activation: defaultActivation });
+    ctx.payload.prompt = request;
+    const { hookSpecificOutput } = await handleHook(ctx);
+    assert.ok(hookSpecificOutput, request);
+    const message = hookSpecificOutput.additionalContext;
+    assert.ok(message.includes('Purpose (' + purpose + ')'), request);
+    assert.equal(message.match(/Purpose \(/g).length, 1);
+    assert.ok(!message.includes(skillZh));
+    if (['creative','coursework'].includes(purpose)) assert.ok(!message.includes('writing-foundations'));
+    if (purpose === 'briefing') assert.match(message, /audience and the decision/);
+  }
+  const homework = fixture(t, { activation: defaultActivation });
+  homework.payload.prompt = '直接解答这道数学作业题，求导数。';
+  assert.deepEqual(await handleHook(homework), {});
 });

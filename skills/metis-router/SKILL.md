@@ -24,6 +24,12 @@ artifacts:
 
 # metis-router
 
+## Select by requested deliverable
+
+First choose the task purpose: research, coursework, science communication, knowledge organization, briefing, professional or creative work. Use `metis-os skills route --purpose <purpose-id>` for matching options, then resolve the specific output with the same flag. A different explicitly requested output can select its own purpose.
+
+Read the [scenario catalog](references/scenarios.json) when responsibilities overlap. Match the requested output, available input and operation before opening an entry. In Metis OS, `metis-os skills route` lists the choices and `metis-os skills route <scenario-id>` returns the current owner and applicable stage file. Load that entry and its applicable stage only. `uses` lists possible dependencies; follow one when an actual prerequisite or artifact calls for it. An unavailable owner or a host handoff retains the requested outcome.
+
 ## What it does
 
 Composes metis skills into one coherent job. Input: a task that crosses

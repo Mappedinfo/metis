@@ -1,0 +1,434 @@
+{
+  "schema_version": 1,
+  "scenarios": [
+    {
+      "id": "routing",
+      "group": "project",
+      "skill": "metis-router",
+      "when": "多个独立产物需要编排，或两个能力的职责有真实歧义",
+      "when_en": "Compose distinct deliverables or settle overlapping responsibilities.",
+      "purposes": [
+        "research",
+        "professional"
+      ]
+    },
+    {
+      "id": "project-plan",
+      "group": "project",
+      "skill": "project-plan",
+      "when": "目标已定，维护含依赖、阻塞和下一步的执行计划",
+      "when_en": "Maintain an execution plan for a known goal.",
+      "purposes": [
+        "research",
+        "professional"
+      ]
+    },
+    {
+      "id": "retrospective",
+      "group": "project",
+      "skill": "review-advance",
+      "when": "从已完成工作的证据复盘，提出下一轮行动",
+      "when_en": "Turn evidence from completed work into a retrospective and a next action.",
+      "purposes": [
+        "research",
+        "professional"
+      ]
+    },
+    {
+      "id": "research-question",
+      "group": "research-design",
+      "skill": "research-question",
+      "when": "检验研究问题、可证伪解释与最小试验",
+      "when_en": "Frame or stress-test a falsifiable question.",
+      "purposes": [
+        "research"
+      ]
+    },
+    {
+      "id": "research-taskbook",
+      "group": "research-design",
+      "skill": "research-taskbook",
+      "when": "从模糊课题生成可执行任务书",
+      "when_en": "Decompose a preliminary idea into an executable research taskbook.",
+      "purposes": [
+        "research"
+      ]
+    },
+    {
+      "id": "research-agreement",
+      "group": "research-design",
+      "skill": "research-task-spec",
+      "when": "确认研究任务范围、优先级、验收与变更",
+      "when_en": "Resolve consequential scope or acceptance decisions for a research agreement.",
+      "purposes": [
+        "research"
+      ]
+    },
+    {
+      "id": "fetch-pdf",
+      "group": "papers",
+      "skill": "scansci-pdf",
+      "when": "已经知道要哪篇论文，取得并核验 PDF",
+      "when_en": "Retrieve a specified paper and verify the PDF.",
+      "purposes": [
+        "research"
+      ]
+    },
+    {
+      "id": "read-paper",
+      "group": "papers",
+      "skill": "taskbook-interpret",
+      "when": "解释单篇论文、段落、图或表",
+      "when_en": "Explain the argument or evidence in one paper, figure, table or passage.",
+      "purposes": [
+        "research",
+        "coursework",
+        "knowledge-organization"
+      ]
+    },
+    {
+      "id": "annotate-pdf",
+      "group": "papers",
+      "skill": "pdf-annotater-researcher",
+      "when": "需要有原生高亮和批注的 PDF 文件",
+      "when_en": "Deliver native highlights and notes in the PDF itself.",
+      "purposes": [
+        "research",
+        "coursework",
+        "knowledge-organization"
+      ]
+    },
+    {
+      "id": "paper-authors",
+      "group": "papers",
+      "skill": "taskbook-authors",
+      "when": "据一篇论文确定作者群并整理作者档案",
+      "when_en": "Profile the authors of one specified paper.",
+      "purposes": [
+        "research"
+      ]
+    },
+    {
+      "id": "scholar-roster",
+      "group": "papers",
+      "skill": "scholar-analysis",
+      "when": "根据明确的学者名单绘制发表或引用关系",
+      "when_en": "Analyze publication and citation patterns across a supplied scholar roster.",
+      "optional": true,
+      "purposes": [
+        "research"
+      ]
+    },
+    {
+      "id": "synthesize-studies",
+      "group": "papers",
+      "skill": "literature-synthesis",
+      "when": "用多篇文献对同一个问题作综合比较",
+      "when_en": "Synthesize evidence across a corpus for one comparative answer.",
+      "purposes": [
+        "research",
+        "knowledge-organization"
+      ]
+    },
+    {
+      "id": "prepare-data",
+      "group": "data",
+      "skill": "data-preparation",
+      "when": "按既定观测单位整理字段和变换，交付可用数据",
+      "when_en": "Prepare fields and transformations for a defined observation unit.",
+      "purposes": [
+        "research",
+        "coursework",
+        "professional"
+      ]
+    },
+    {
+      "id": "explore-data",
+      "group": "data",
+      "skill": "exploratory-analysis",
+      "when": "检查数据覆盖、分布、缺失与分组差异，交付描述性判断",
+      "when_en": "Explain coverage, missingness and observed distributions or subgroup patterns.",
+      "purposes": [
+        "research",
+        "coursework",
+        "professional"
+      ]
+    },
+    {
+      "id": "prepare-reproduction",
+      "group": "experiments",
+      "skill": "taskbook-reproduce",
+      "when": "以原论文的图表为目标，准备数据计划和可运行脚手架",
+      "when_en": "Prepare a paper reproduction with data requirements and a runnable scaffold.",
+      "purposes": [
+        "research"
+      ]
+    },
+    {
+      "id": "execute-experiment",
+      "group": "experiments",
+      "skill": "experiment-run",
+      "when": "协议、输入与运行范围已定，实际运行并保留证据",
+      "when_en": "Execute an accepted protocol and preserve run evidence.",
+      "purposes": [
+        "research"
+      ]
+    },
+    {
+      "id": "audit-run",
+      "group": "experiments",
+      "skill": "run-review",
+      "when": "从已有日志、指标和产物判断运行是否支持结论",
+      "when_en": "Audit existing run artifacts against their protocol and claims.",
+      "purposes": [
+        "research"
+      ]
+    },
+    {
+      "id": "source-article",
+      "group": "writing",
+      "skill": "source-brief",
+      "when": "把来源材料组织成文章、教程、进展稿或有据叙述",
+      "when_en": "Organize supplied material into an article, report, tutorial or grounded narrative.",
+      "purposes": [
+        "research",
+        "coursework",
+        "science-communication",
+        "knowledge-organization",
+        "briefing",
+        "professional"
+      ]
+    },
+    {
+      "id": "explain-concept",
+      "group": "writing",
+      "skill": "concept-note",
+      "when": "为读者讲清一个对象的定义、机制、例子及边界",
+      "when_en": "Explain one concept or object with definitions, mechanisms and examples.",
+      "purposes": [
+        "research",
+        "coursework",
+        "science-communication",
+        "knowledge-organization",
+        "professional"
+      ]
+    },
+    {
+      "id": "research-narrative",
+      "group": "writing",
+      "skill": "research-story",
+      "when": "用已给的研究结果组织主论点和证据顺序",
+      "when_en": "Organize a research narrative from supplied findings.",
+      "purposes": [
+        "research",
+        "briefing"
+      ]
+    },
+    {
+      "id": "fiction-draft",
+      "group": "writing",
+      "skill": null,
+      "when": "创作小说或虚构场景，交给宿主的叙事创作能力",
+      "when_en": "Hand off original fiction to a host creative-writing capability.",
+      "handoff": "creative-writing",
+      "purposes": [
+        "coursework",
+        "creative"
+      ]
+    },
+    {
+      "id": "proofread",
+      "group": "review",
+      "skill": "prose-audit",
+      "when": "对已有文字检查措辞、语病、指代或衔接，保留作者目的",
+      "when_en": "Review wording, cohesion and voice within a supplied passage.",
+      "purposes": [
+        "research",
+        "coursework",
+        "science-communication",
+        "knowledge-organization",
+        "briefing",
+        "professional",
+        "creative"
+      ]
+    },
+    {
+      "id": "manuscript-review",
+      "group": "review",
+      "skill": "manuscript-review",
+      "when": "审查整篇论文的主张、证据、图表与投稿要求",
+      "when_en": "Assess manuscript claims, evidence, figures and submission fit.",
+      "purposes": [
+        "research"
+      ]
+    },
+    {
+      "id": "table-chart",
+      "group": "visuals",
+      "skill": "table-chart",
+      "when": "从已整理的 CSV 按字段绘常规图表",
+      "when_en": "Render a chart directly from prepared tabular fields.",
+      "purposes": [
+        "research",
+        "coursework",
+        "science-communication",
+        "briefing",
+        "professional"
+      ]
+    },
+    {
+      "id": "scientific-plot",
+      "group": "visuals",
+      "skill": "scientific-plot",
+      "when": "用数组、模型输出或专题组合面板解释科研结果",
+      "when_en": "Build a scientific plot or multi-panel result figure from data or model output.",
+      "purposes": [
+        "research",
+        "coursework",
+        "science-communication",
+        "briefing",
+        "professional"
+      ]
+    },
+    {
+      "id": "research-diagram",
+      "group": "visuals",
+      "skill": "research-diagram",
+      "when": "以可编辑节点与连接表达方法或机制",
+      "when_en": "Draw an editable research mechanism or method diagram.",
+      "purposes": [
+        "research",
+        "coursework",
+        "science-communication",
+        "knowledge-organization",
+        "briefing",
+        "professional"
+      ]
+    },
+    {
+      "id": "one-paper-slides",
+      "group": "presentations",
+      "skill": "taskbook-slides",
+      "when": "从指定的一篇论文制作论文讲解幻灯片",
+      "when_en": "Present one specified paper in slides.",
+      "purposes": [
+        "research",
+        "coursework",
+        "briefing"
+      ]
+    },
+    {
+      "id": "source-slides",
+      "group": "presentations",
+      "skill": "source-slides",
+      "when": "将报告、成稿或多份材料制作成演示文稿",
+      "when_en": "Turn a report, draft or several sources into a presentation.",
+      "purposes": [
+        "research",
+        "coursework",
+        "science-communication",
+        "briefing",
+        "professional"
+      ]
+    },
+    {
+      "id": "song",
+      "group": "music",
+      "skill": "mv-producer",
+      "when": "从主题交付歌曲包或音频，终止于歌曲阶段",
+      "when_en": "Create a song package or audio from a theme; finish at the song.",
+      "guide": "stage-song.md",
+      "purposes": [
+        "creative"
+      ]
+    },
+    {
+      "id": "music-video",
+      "group": "music",
+      "skill": "mv-producer",
+      "when": "用已选定的歌曲与歌词制作同步画面的 MV",
+      "when_en": "Render a synchronized music video from a selected song and lyric sheet.",
+      "guide": "stage-music-video.md",
+      "purposes": [
+        "creative"
+      ]
+    },
+    {
+      "id": "coursework-answer",
+      "group": "education",
+      "skill": null,
+      "when": "直接解题、讲解指定步骤或核对作业答案",
+      "when_en": "Solve a supplied exercise, explain requested steps or check an answer.",
+      "handoff": "native-coursework",
+      "purposes": [
+        "coursework"
+      ]
+    },
+    {
+      "id": "knowledge-file",
+      "group": "knowledge",
+      "skill": null,
+      "when": "将已有材料按本库结构归档、交叉链接或维护索引",
+      "when_en": "File, link or index material within the authorized knowledge store.",
+      "handoff": "host-knowledge-store",
+      "purposes": [
+        "knowledge-organization"
+      ]
+    },
+    {
+      "id": "briefing-note",
+      "group": "writing",
+      "skill": "source-brief",
+      "when": "将进展、证据和待决事项整理为给特定听众的文字或发言稿",
+      "when_en": "Brief a specific audience on progress, evidence and decisions in prose or speaking notes.",
+      "purposes": [
+        "briefing",
+        "professional"
+      ]
+    }
+  ],
+  "purposes": {
+    "research": {
+      "label_zh": "科研攻关",
+      "label_en": "Research",
+      "guidance_zh": "围绕研究问题和当前缺口选择设计、分析、运行或证据审查；只有研究论文写作才采用论文体例。",
+      "guidance_en": "Use the current research question and missing evidence to select design, analysis, execution or review. Apply manuscript conventions only to manuscript work."
+    },
+    "coursework": {
+      "label_zh": "作业",
+      "label_en": "Coursework",
+      "guidance_zh": "按题目和指定格式作答。用户要求直接解题时给出解答，要求讲解或检查时解释相应步骤。课程任务本身不会触发论文审查、私人研究资料或额外教学流程。",
+      "guidance_en": "Follow the assignment and requested form. Give a direct solution when asked; explain or check steps when requested. A course context alone calls for neither manuscript review nor personal research material."
+    },
+    "science-communication": {
+      "label_zh": "科普",
+      "label_en": "Science communication",
+      "guidance_zh": "用目标读者能复述的例子说明概念、机制与依据；有多种来源时让读者分清证据和推断。",
+      "guidance_en": "Explain the concept or mechanism for the given audience with a concrete example and the evidence for the claim."
+    },
+    "knowledge-organization": {
+      "label_zh": "知识整理",
+      "label_en": "Knowledge organization",
+      "guidance_zh": "按主题保留来源、已有术语和知识间的关系；需要归档时交给获授权的存储适配。",
+      "guidance_en": "Preserve sources, established terms and relationships when organizing notes. Use an authorized storage adapter for filing."
+    },
+    "briefing": {
+      "label_zh": "汇报",
+      "label_en": "Briefing",
+      "guidance_zh": "按听众已有知识、关注的问题和需要做的判断选材。先说明进展或结论，再给关键证据；需要决定时注明阻塞与下一步。按要求交付口头说明、文字或幻灯片。",
+      "guidance_en": "Select evidence for the audience and the decision they face. Lead with progress or findings, then the evidence and any decision or blocker. Match the requested written, spoken or slide format."
+    },
+    "professional": {
+      "label_zh": "通用专业工作",
+      "label_en": "Professional work",
+      "guidance_zh": "围绕业务目标、交付物与已有材料组织内容；保留用户指定的受众和格式。",
+      "guidance_en": "Keep the business goal, deliverable, available material, audience and requested format."
+    },
+    "creative": {
+      "label_zh": "创作",
+      "label_en": "Creative work",
+      "guidance_zh": "按创作简报保留声音、设定与作品形态；虚构原创交给相应宿主，歌曲和 MV 按所需阶段制作。",
+      "guidance_en": "Keep voice, setting and form from the creative brief. Route original fiction to the host; produce songs or music videos only at the requested stage."
+    }
+  }
+}

@@ -20,14 +20,14 @@
 
 | 文件 | 作用与调用 | 实测 |
 |---|---|---|
-| [`check_citations.py`](../skills/prose-audit/scripts/check_citations.py) | 标准库、只读；对 `.tex` 文件／目录报告引用组，按可选项目身份表检查每次名称归属。例：`python3 skills/prose-audit/scripts/check_citations.py review --json`。显式策略用 `--separate-attribution`；既有身份表用 `--methods scripts/methods.json`。 | 13 项新增行为测试；可见标题、URL／代码／书签、名称变体、同名论文、例外作用域、位置及输入失败已覆盖。 |
+| [`check_citations.py`](https://github.com/mappedinfo/metis/blob/main/skills/prose-audit/scripts/check_citations.py) | 标准库、只读；对 `.tex` 文件／目录报告引用组，按可选项目身份表检查每次名称归属。例：`python3 skills/prose-audit/scripts/check_citations.py review --json`。显式策略用 `--separate-attribution`；既有身份表用 `--methods scripts/methods.json`。 | 13 项新增行为测试；可见标题、URL／代码／书签、名称变体、同名论文、例外作用域、位置及输入失败已覆盖。 |
 | 同文件的 Python API v1 | `scan(...)` 和 `source_view(text)` 供项目适配使用；不猜论文、不插入引用、不改输入。 | 实际读取项目已有身份表，无需复制或改写该表。 |
 | [`workflow-hooks.js`](../packages/metis-os/lib/workflow-hooks.js) | 原 `writing-review` 注入随包检查器位置、哈希和条件式命令。 | 实际调用生成的 hook CLI，再执行其指向的检查器；故意漏引被发现，URL、代码和书签中的名称没有误报。 |
 | [`workflows.js`](../packages/metis-os/lib/workflows.js) | 安装前检查新增脚本和两份参考是否齐全。 | 缺资源时不写项目启用配置；重定位到含空格／引号的安装目录后，路径与哈希仍对应该包，检查器可执行。 |
 | 项目 `scripts/check_review_citations.py` | 原 325 行检查器缩成 155 行适配层：调用公共 API，保留项目消息兼容、迟引提醒、建议 API 和原 CLI。 | 原 17 项引用测试通过；项目原生表标签 7 项测试也通过。 |
 | 项目 `export_review_tables.py`、`library.py` | 既有工程继续留在项目。本轮未修改；前者通过原项目 checker 入口调用公共核心。 | 实际调用现有导出器的 `scan_citations`：0 error、2 身份 warning。未重新导出或编译 PDF。 |
 
-完整命令、配置和局限见[引用与原生表说明](../skills/prose-audit/references/citations.zh.md)。
+完整命令、配置和局限见[引用与原生表说明](https://github.com/mappedinfo/metis/blob/main/skills/prose-audit/references/citations.zh.md)。
 公共包没有通用 XLSX 导出器，也没有移植项目的专用宏 dispatch；其标签去重逻辑依赖已确认的
 调用与目标配对，直接泛化会错误掩盖真实重复。
 

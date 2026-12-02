@@ -2,16 +2,7 @@
 
 [中文说明](workflow.zh.md)
 
-This project has opted in to a bounded writing workflow. The runtime hook
-supplies this workflow, both versions of shared writing judgment, and both
-complete `prose-audit` processing guides with
-their source hashes, the session identifier, and executable command
-instructions. The guides share a review framework and contain separately
-authored Chinese and English editorial methods. This workflow supplies the
-review sequence and records. Output language follows the user's
-request; the actual prose determines which processing method applies.
-Shared writing judgment is an internal module for drafting and the integrated
-check; it adds neither a skill identity nor another review pass.
+The hook supplies this bounded review protocol by path and exposes language-specific processing guides for the actual manuscript. Open only the applicable guide. If writing a source-grounded article or concept note, select one shared writing guide in the working language. A mixed manuscript uses the corresponding guide per passage within the same review.
 
 ## Scope and authority
 
@@ -43,7 +34,7 @@ does not take over the scenario or create another writing router.
    language selects the editorial method. Mixed prose uses the relevant
    language method by passage, within one coverage record and pass budget.
    Keep instructions and review records outside the delivery prose.
-2. **Prepare the draft.** Use the injected shared writing judgment to resolve
+2. **Prepare the draft.** For source-grounded drafting, use the selected shared writing guide to resolve
    the reader task, evidence scope and information organization internally;
    examples in the request are not automatically an outline or comparison.
    An already clear situation needs no separate planning document. Organize
@@ -59,7 +50,7 @@ does not take over the scenario or create another writing router.
    This snapshots the draft and records its hash. Capture the complete text
    that will be reviewed, not a summary, sample, or review report. Read the
    returned run information and draft hash before preparing a review record.
-4. **Review the whole captured draft.** Follow the injected `prose-audit`
+4. **Review the whole captured draft.** Follow the selected `prose-audit`
    shared requirements and the processing method for the draft's actual
    language: complete a semantic read, inspect candidate wording in context,
    preserve facts and voice, and distinguish `keep`, `revise`, and

@@ -167,9 +167,62 @@ function parseSkillArgs(args, usage) {
   return flags;
 }
 
+export function readScenarioCatalog() {
+  return JSON.parse(readFileSync(join(bundled, 'metis-router/references/scenarios.json'), 'utf8'));
+}
+
+// Read only the routing index and the availability of the selected entry.
+// Inventory/installation calls still verify full bundle contents.
+function scenarioRoute(args) {
+  const usage = 'Usage: metis-os skills route [scenario-id] [--purpose purpose-id] [--lang en|zh]';
+  let lang = 'en';
+  let id, purpose;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--lang') {
+      lang = args[++i];
+      if (!['en', 'zh'].includes(lang)) throw new Error(usage);
+    } else if (args[i] === '--purpose' && !purpose) {
+      purpose = args[++i];
+      if (!purpose || !NAME.test(purpose)) throw new Error(usage);
+    } else if (!id && NAME.test(args[i])) id = args[i];
+    else throw new Error(usage);
+  }
+  const { scenarios, purposes } = readScenarioCatalog();
+  if (purpose && !Object.hasOwn(purposes, purpose)) throw new Error('Unknown purpose. Choose ' + Object.keys(purposes).join(', ') + '.');
+  if (!id) {
+    const choices = purpose ? scenarios.filter(scene => scene.purposes.includes(purpose)) : scenarios;
+    return choices.map(scene => ({ group: scene.group, id: scene.id, skill: scene.skill,
+      when: lang === 'zh' ? scene.when : scene.when_en }));
+  }
+  const scene = scenarios.find(row => row.id === id);
+  if (!scene) throw new Error('Unknown Metis scenario: ' + id + '. List choices with metis-os skills route.');
+  const result = { group: scene.group, id, skill: scene.skill, files: [] };
+  if (purpose) {
+    result.purpose = purpose;
+    if (!scene.purposes.includes(purpose)) return { ...result, status: 'outside-purpose' };
+    result.guidance = purposes[purpose][lang === 'zh' ? 'guidance_zh' : 'guidance_en'];
+  }
+  if (!scene.skill) return { ...result, status: 'handoff', handoff: scene.handoff };
+  const owner = join(bundled, scene.skill);
+  const source = join(owner, 'SKILL.md');
+  if (!entry(source)?.isFile()) return { ...result, status: 'unavailable' };
+  const translated = join(owner, 'SKILL.zh.md');
+  result.files.push(lang === 'zh' && entry(translated)?.isFile() ? translated : source);
+  if (scene.guide) {
+    const guide = join(owner, lang === 'zh' ? scene.guide.replace(/\.md$/, '.zh.md') : scene.guide);
+    if (!entry(guide)?.isFile()) throw new Error('Missing bundled scenario guide: ' + guide);
+    result.files.push(guide);
+  }
+  return { ...result, status: 'ready' };
+}
+
 export function cmdSkills(args) {
   const sub = args[0];
   const rest = args.slice(1);
+  if (sub === 'route') {
+    console.log(JSON.stringify(scenarioRoute(rest), null, 2));
+    return;
+  }
   if (sub === 'install' || sub === 'uninstall') {
     const flags = parseSkillArgs(rest, `Usage: metis-os skills ${sub} [--dir <path>]${sub === 'install' ? ' [--force]' : ''} [--skill <name> ...]`);
     if (sub === 'install') {

@@ -42,23 +42,26 @@ test('missing review or foundations guides prevent installation before project c
     mkdirSync(resolve(bundle, 'skills/prose-audit', file, '..'), { recursive: true });
     copyFileSync(resolve(repo, 'packages/metis-os/skills/prose-audit', file), join(bundle, 'skills/prose-audit', file));
   }
+  assert.throws(() => isolated.installWorkflow({ project: root, runtime: 'codex' }), /Missing runtime asset:.*scenarios\.json/);
+  mkdirSync(join(bundle, 'skills/metis-router/references'), { recursive: true });
+  copyFileSync(resolve(repo, 'packages/metis-os/skills/metis-router/references/scenarios.json'), join(bundle, 'skills/metis-router/references/scenarios.json'));
   assert.ok(isolated.installWorkflow({ project: root, runtime: 'codex' }).changed_files > 0);
 });
 
-test('a relocated package injects its own complete foundations and records exact source hashes', async (t) => {
+test('a relocated package resolves optional guides relative to itself and binds the requested checker', async (t) => {
   const sandbox = fixture();
   t.after(() => rmSync(sandbox, { recursive: true, force: true }));
   const root = join(sandbox, 'project'), bundle = join(sandbox, 'installed package');
   mkdirSync(root, { recursive: true });
   mkdirSync(bundle, { recursive: true });
   writeFileSync(join(bundle, 'package.json'), '{"type":"module"}');
-  for (const name of ['lib', 'bin', 'workflows', 'skills/prose-audit', 'skills/source-brief']) {
+  for (const name of ['lib', 'bin', 'workflows', 'skills/prose-audit', 'skills/source-brief', 'skills/metis-router']) {
     cpSync(resolve(repo, 'packages/metis-os', name), join(bundle, name), { recursive: true });
   }
   const isolated = await import(pathToFileURL(join(bundle, 'lib/workflows.js')).href);
   isolated.installWorkflow({ project: root, runtime: 'codex', activation: 'explicit' });
   const command = json(join(root, '.codex/hooks.json')).hooks.UserPromptSubmit.at(-1).hooks[0].command;
-  const payload = { session_id: 'relocated', turn_id: 't1', cwd: root, hook_event_name: 'UserPromptSubmit', prompt: '[metis:writing-review]\n请把这些材料整理成解释长文。' };
+  const payload = { session_id: 'relocated', turn_id: 't1', cwd: root, hook_event_name: 'UserPromptSubmit', prompt: '[metis:writing-review]\n请在 LaTeX 草稿中检查引文归属。' };
   const executed = spawnSync('/bin/sh', ['-c', command], { cwd: tmpdir(), input: JSON.stringify(payload), encoding: 'utf8' });
   assert.equal(executed.status, 0, executed.stderr);
   const injected = JSON.parse(executed.stdout).hookSpecificOutput.additionalContext;
@@ -74,9 +77,9 @@ test('a relocated package injects its own complete foundations and records exact
   for (const [file, key] of [['writing-foundations.md', 'foundations_sha256'], ['writing-foundations.en.md', 'foundations_en_sha256']]) {
     const path = join(bundle, 'skills/source-brief/references', file);
     const bytes = readFileSync(path);
-    assert.ok(injected.includes(bytes.toString('utf8')));
+    assert.ok(!injected.includes(bytes.toString('utf8')));
     assert.ok(injected.includes(path));
-    assert.equal(state.sources[key], createHash('sha256').update(bytes).digest('hex'));
+    assert.equal(state.sources[key], undefined);
   }
   assert.equal(state.revision_count, 0);
   assert.equal(state.continuation_count, 0);
@@ -131,7 +134,7 @@ test('generated command executes from paths containing spaces and quotes', () =>
   const result = spawnSync('/bin/sh', ['-c', command], { cwd: tmpdir(), input: JSON.stringify(payload), encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   const output = JSON.parse(result.stdout);
-  assert.match(output.hookSpecificOutput.additionalContext, /Prose audit/);
+  assert.match(output.hookSpecificOutput.additionalContext, /prose-audit\/SKILL\.md/);
   assert.match(output.hookSpecificOutput.additionalContext, /workflows capture/);
 });
 

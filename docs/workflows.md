@@ -5,15 +5,12 @@ The opt-in `writing-review` workflow connects a writing request to
 verify the result, and deliver the requested text. It is a project
 integration, separate from installing the skill.
 
-The hook injects the workflow entry, both versions of shared writing judgment,
-and both complete `prose-audit` processing guides, recording a source hash
-for each guide. The English and
-Chinese guides share review requirements and are authored for their
-respective languages. Select the method from the actual prose; request
-language, report language and genre remain separate choices. Mixed prose
-uses the relevant method by passage, with one coverage record and budget.
-The writing scenario keeps responsibility from situation and organization to
-final delivery; this review adapter adds no router, scenario or review pass.
+The hook provides paths for the common protocol and language-specific review
+guides. The actual manuscript determines which processing guide to open.
+Mixed prose uses the appropriate method by passage within one review. A
+source-grounded writing task may open one translation of the shared
+foundations. Receipts identify the common workflow; listing a guide does not
+record it as read.
 For LaTeX citation-placement tasks it also supplies the packaged
 [`check_citations.py` helper](https://github.com/mappedinfo/metis/blob/main/skills/prose-audit/references/citations.md)
 and its hash. Citation groups are warnings by default; project-owned method
